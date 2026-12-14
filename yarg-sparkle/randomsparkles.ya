@@ -1,29 +1,29 @@
-import("apa102");
-import("rosc");
+import("apa102")
+import("rosc")
 
-const tree_pixels = 25;
-const tree_data = 0d9;
-const tree_clock = 0d28;
-const tree_pio = 0d0;
-const tree_sm = 0d0;
-const tree_program_offset = 0d0;
-const tree_dma_channel = 0d0;
+var tree_pixels = 25
+var tree_data = 9
+var tree_clock = 28
+var tree_pio = 0
+var tree_sm = 0
+var tree_program_offset = 0
+var tree_dma_channel = 0
 
 fun rand_uint8(n) {
-    uint8 rand;
+    uint8 rand
     for (var i = 0; i < n; i = i + 1) {
-        rand = rand | uint8(peek(rosc.randombit));
-        rand = rand << uint8(1);
+        rand = rand | uint8(peek(rosc.randombit))
+        rand = rand << uint8(1)
     }
-    return rand;
+    return rand
 }
 
-apa102_init(tree_pixels, tree_data, tree_clock, tree_pio, tree_sm, tree_program_offset);
+apa102_init(tree_pixels, tree_data, tree_clock, tree_pio, tree_sm, tree_program_offset)
 
 while (true) {
     for (var i = 0; i < tree_pixels; i = i + 1) {
-        apa102_set_pixel(i, [rand_uint8(8), rand_uint8(8), rand_uint8(8)], rand_uint8(3));
+        apa102_set_pixel(i, [rand_uint8(8), rand_uint8(8), rand_uint8(8)], rand_uint8(3))
     }
-    apa102_show_pixels(tree_dma_channel, tree_pio, tree_sm);
+    apa102_show_pixels(tree_dma_channel, tree_pio, tree_sm)
 }
 

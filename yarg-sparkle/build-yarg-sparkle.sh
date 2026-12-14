@@ -1,7 +1,7 @@
 #!/bin/bash
 
 YARGINSTALLDIR="../../yarg-lang"
-HOSTYARG="$YARGINSTALLDIR/bin/hostyarg"
+HOSTYARG="$YARGINSTALLDIR/bin/yarg"
 
 TARGETUF2="yarg-sparkle.uf2"
 if [ -e $TARGETUF2 ]
@@ -10,5 +10,5 @@ then
 fi
 
 cp $YARGINSTALLDIR/build/yarg-lang.uf2 $TARGETUF2
-$HOSTYARG addfile -fs $TARGETUF2 -add randomsparkles.ya
-$HOSTYARG addfile -fs $TARGETUF2 -add main.ya
+$HOSTYARG cp -fs $TARGETUF2 -src randomsparkles.ya -dest randomsparkles.ya
+$HOSTYARG cp -fs $TARGETUF2 -src main.ya -dest main.ya
