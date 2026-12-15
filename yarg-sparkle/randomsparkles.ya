@@ -49,6 +49,8 @@ fun clear_tree() {
 }
 
 fun set_random_pixel() {
+    // not truly random, but good enough. There will be a small bias 
+    // towards lower pixel indices.
     var pixel_index = rand_uint8(5) % tree_pixel_count
     apa102_set_pixel(pixel_index, random_color(), brightness_level())
 }
