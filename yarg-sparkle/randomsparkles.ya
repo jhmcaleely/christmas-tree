@@ -1,29 +1,63 @@
 import("apa102")
 import("rosc")
 
-var tree_pixels = 25
-var tree_data = 9
-var tree_clock = 28
+// pins used by The Pi Hut Christmas Tree HAT's APA102 LED strip
+var tree_pixel_count = 25
+var tree_data_gpio = 9
+var tree_clock_gpio = 28
+
+// PIO & DMA configuration for the APA102 LED driver.
 var tree_pio = 0
 var tree_sm = 0
 var tree_program_offset = 0
 var tree_dma_channel = 0
 
-fun rand_uint8(n) {
+fun rand_uint8(bits) {
     uint8 rand
-    for (var i = 0; i < n; i = i + 1) {
-        rand = rand | uint8(peek(rosc.randombit))
-        rand = rand << uint8(1)
+    for (var i = 0; i < bits; i = i + 1) {
+        uint8 bit = uint8(peek(rosc.randombit))
+        rand = rand << 1
+        rand = rand | bit
     }
     return rand
 }
 
-apa102_init(tree_pixels, tree_data, tree_clock, tree_pio, tree_sm, tree_program_offset)
+fun random_color() {
+    return [rand_uint8(8), rand_uint8(8), rand_uint8(8)]
+}
 
-while (true) {
-    for (var i = 0; i < tree_pixels; i = i + 1) {
-        apa102_set_pixel(i, [rand_uint8(8), rand_uint8(8), rand_uint8(8)], rand_uint8(3))
+// brightness levels aren't random, we pick from
+// a few predefined brightness levels, clustered around low values.
+fun brightness_level() {
+    uint8 brightness = rand_uint8(2)
+    uint8 level = 0b00001
+    if (brightness == 1) {
+        level = 0b00010
+    } else if (brightness == 2) {
+        level = 0b00011
+    } else if (brightness == 3) {
+        level = 0b00100
+    }
+    return level
+}
+
+fun clear_tree() {
+    for (var i = 0; i < tree_pixel_count; i = i + 1) {
+        apa102_set_pixel(i, [0, 0, 0], 0)
     }
     apa102_show_pixels(tree_dma_channel, tree_pio, tree_sm)
 }
 
+fun set_random_pixel() {
+    var pixel_index = rand_uint8(5) % tree_pixel_count
+    apa102_set_pixel(pixel_index, random_color(), brightness_level())
+}
+
+fun tree_display() {
+    apa102_init(tree_pixel_count, tree_data_gpio, tree_clock_gpio, tree_pio, tree_sm, tree_program_offset)
+    clear_tree()
+    while (true) {
+        set_random_pixel()
+        apa102_show_pixels(tree_dma_channel, tree_pio, tree_sm)
+    }
+}
